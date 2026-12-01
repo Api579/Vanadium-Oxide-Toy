@@ -293,6 +293,13 @@ plt.close()
 # Fifth test, digit recognition
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+# installs scikit-learn into this python if missing (e.g. when running in IDLE)
+try:
+    import sklearn
+except ImportError:
+    import subprocess, sys
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "scikit-learn"])
+
 from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
