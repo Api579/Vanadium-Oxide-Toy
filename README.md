@@ -26,18 +26,22 @@ How the 2 V₂O₅ device types (abrupt vs gradual SET) and the unknown ranges o
 | Device preset | D2 (default value), D1 with α_set = 0.3, 0.6, 0.9 | [1] D1's SET as abrupt, no step size |
 | Memory window: G_max/G_min | 3, 10 (default value), 30, 100 | [1] does not report the conductance range of its pulse trains |
 
-The model is deterministic: assumes no noise, or randomness, so each configuration needs only be run once.
+The model is deterministic: assumes no noise, or randomness, fixed seeds used for splitting data, each configuration needs only be run once.
 
 ## Running
 
 ```bash
 pip install numpy matplotlib scikit-learn
-python vox_crossbar.py
+python Cross_bar_setup.py
 ```
 
 ## Output
 
-Add plots here later: D1 V D2 pulse curves, and programming errors histograms, plus accuracy vs memory window.
+![D1 vs D2 pulse curves](D1_vs_D2_pulse_curves.png)
+![Programming error histogram](programming_error_hist.png)
+![Pulses needed per cell](programming_pulses_hist.png)
+![Crossbar error vs memory window](crossbar_error_vs_window.png)
+![Accuracy vs memory window](accuracy_vs_window.png)
 
 ---
 
@@ -108,19 +112,31 @@ Every row, includes bias row, maps feature value of 1 to V_read, every weight us
 | G_min | 10 µS | [2] | Device conductances in [2] range from 10 to 100 µS. On the ideal circuit it only scales the currents |
 | Memory window G_max/G_min | 10 (default); swept 3–100 | [2], [4] | Not reported for V₂O₅; see Assumptions |
 | α_set, α_reset (D2); α_reset (D1) | 0.07 | – | Derived under the 95 % assumption |
+| Initial conductance | G_min | – | User-defined; every cell starts here before programming |
 | α_set (D1) | 0.3, 0.6, 0.9 | – | Sweeping Values |
 | Soft-bound exponent γ | 1 | [4] | Simplest case of rules [4] |
 | Programming tolerance | 1 % of the target conductance | [3] | [3] reached 1% for Pt/TiO₂ devices which uses increasing amplitude ramps |
 | Max pulses per cell | 100 | – | User-defined |
 | Dataset | 1797 images, 8 by 8 (pixels 0–16) | [6], [7] | scikit-learn `load_digits`, a copy of UCI test set [6]. 80/20 train/test split, fixed seed |
 
-## Results 
+## Results
 
-To be included
-- D1 vs D2 pulse curves, G V pulse num,
-- Programming of D1 V D2: pulses for each cell, and final error histogram
-- Crossbar output vs exact product (hand calculated) and also error vs memory window
-- Digit accuracy: software vs crossbar ........ for D1 vs D2 and vs memory window the accuracies etc.
+
+Default window set as 10.
+
+- **Pulse curves:** D2 increases smoothly to ~95 µS in 40 pulses; D1 spikes to around 100 µS with a few pulses. All devices decreases in values similarly as RESET is gradual for both.
+
+- **Single cell:** D2 reaches 50 µS in 8 pulses (−0.72 %). D1 with α_set = 0.9 never reaches 50 µS: it overshoots, undershoots and bounces until the 100-pulse limit (+46.9 %).
+
+- **8 × 8 array (random targets):** cells within 1 %: D2 91 %, D1 0.3 83 %, D1 0.6 84 %, D1 0.9 67 %. Even D2 misses sometimes, since a fixed step can be larger than the 1 % band.
+
+- **Crossbar output error:** D2 0.95–1.56 % and D1 0.3 1.7–2.5 % across all windows; D1 0.6 and 0.9 reach 5–18 %.
+
+- **Digit accuracy:** software 96.39 %, and a crossbar with perfectly set conductances gives exactly the same. D2 stays at 96.1–96.7 % at every window. D1 0.3 stays close (93.6–96.7 %). D1 0.6 and 0.9 drop to 70–86 % at windows of 10 and above.
+
+- **At window 3** all devices match software accuracy, no explanation yet.
+
+**Conclusion:** what hurts accuracy most is sizing of SET step, gradual switching(D2) stores weights adequately for digit recognition, but strongly abrupt SET does not.
 
 ## References
 
