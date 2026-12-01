@@ -43,6 +43,9 @@ python Cross_bar_setup.py
 ![Crossbar error vs memory window](crossbar_error_vs_window.png)
 ![Accuracy vs memory window](accuracy_vs_window.png)
 
+**Printed output:**
+
+![Printed output](Screenshot.png)
 ---
 
 ## Governing equations
